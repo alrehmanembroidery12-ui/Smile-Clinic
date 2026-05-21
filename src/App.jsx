@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Link, useNavigate, useLocation 
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
+import CoreLogicBranding from './components/CoreLogicBranding'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -3278,6 +3279,7 @@ export default function App() {
         <Route path="/" element={<Home openMenu={() => setMenuOpen(true)} openForm={() => setFormOpen(true)} />} />
         <Route path="/patient-form" element={<PatientFormPage />} />
       </Routes>
+      <CoreLogicBranding />
     </Router>
   )
 }
