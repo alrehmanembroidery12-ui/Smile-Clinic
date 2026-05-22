@@ -7,7 +7,7 @@ export default function CoreLogicBranding() {
         .corelogic-badge-fixed {
           position: fixed;
           bottom: 24px;
-          right: 24px;
+          left: 24px;
           z-index: 99999;
           text-decoration: none;
           font-family: 'Inter', system-ui, -apple-system, sans-serif;

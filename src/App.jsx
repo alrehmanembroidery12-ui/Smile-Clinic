@@ -4,6 +4,11 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import CoreLogicBranding from './components/CoreLogicBranding'
+import BeforeAfterSlider from './components/BeforeAfterSlider'
+import CalendarBooking from './components/CalendarBooking'
+import InteriorGallery from './components/InteriorGallery'
+import WhatsAppButton from './components/WhatsAppButton'
+import SchemaMarkup from './components/SchemaMarkup'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -1949,38 +1954,130 @@ const PatientFormPage = () => {
 }
 
 // --- 2. APPOINTMENT FORM MODAL (Compact & Scrollable) ---
-const AppointmentForm = ({ isOpen, onClose }) => {
+// --- 2. APPOINTMENT FORM MODAL (Glassmorphic & Integrated Calendar) ---
+const AppointmentForm = ({ isOpen, onClose, prefilledService }) => {
+  const [formState, setFormState] = useState({
+    location: 'Aventura',
+    name: '',
+    phone: '',
+    message: ''
+  });
+  const [selectedDateTime, setSelectedDateTime] = useState({ date: null, time: null });
+  const [isSubmitted, setIsSubmitted] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      setIsSubmitted(false);
+      setSelectedDateTime({ date: null, time: null });
+      setFormState({
+        location: 'Aventura',
+        name: '',
+        phone: '',
+        message: prefilledService ? `Inquiry regarding: ${prefilledService}` : ''
+      });
+    }
+  }, [isOpen, prefilledService]);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!formState.name || !formState.phone) {
+      alert("Please enter your name and phone number.");
+      return;
+    }
+    setIsSubmitted(true);
+    setTimeout(() => {
+      onClose();
+    }, 3500);
+  };
+
+  const formatDateLabel = (date) => {
+    if (!date) return '';
+    return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  };
+
   if (!isOpen) return null;
-  return (
-    <div style={{ position: 'fixed', inset: 0, backgroundColor: '#ecebe7', zIndex: 5000, display: 'flex', flexDirection: 'column', fontFamily: "'Inter', sans-serif", overflowY: 'auto', overflowX: 'hidden' }}>
-      <div style={{ position: 'sticky', top: 0, width: '100%', padding: '40px 60px', display: 'flex', justifyContent: 'flex-end', zIndex: 100, boxSizing: 'border-box' }}>
-         <div onClick={onClose} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '15px', fontSize: '12px', fontWeight: '900', textTransform: 'uppercase', color: '#1a1a1a', backgroundColor: 'rgba(255,255,255,0.5)', padding: '10px 20px', borderRadius: '50px' }}>Close [✕]</div>
+
+  if (isSubmitted) {
+    return (
+      <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(35, 36, 44, 0.95)', backdropFilter: 'blur(30px)', zIndex: 5000, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Inter', sans-serif" }}>
+        <div style={{ textAlign: 'center', maxWidth: '500px', padding: '40px' }}>
+          <div className="success-checkmark">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" style={{ width: '80px', height: '80px', display: 'block', margin: '0 auto' }}>
+              <circle className="checkmark-circle" cx="26" cy="26" r="25" fill="none" />
+              <path className="checkmark-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8" />
+            </svg>
+          </div>
+          <h3 style={{ fontFamily: "var(--font-serif)", fontSize: '32px', color: '#ffffff', marginBottom: '15px' }}>Request Confirmed</h3>
+          <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.7)', lineHeight: '1.6', margin: 0 }}>
+            Your consultation request for <strong>{selectedDateTime.date ? formatDateLabel(selectedDateTime.date) : ''}</strong> {selectedDateTime.time ? `at ${selectedDateTime.time}` : ''} at our <strong>{formState.location}</strong> clinic has been received. Our VIP concierge team will reach out to you shortly.
+          </p>
+        </div>
       </div>
-      <div style={{ flexGrow: 1, padding: '0 60px 100px 60px', display: 'flex', flexDirection: 'column', justifyContent: 'center', position: 'relative' }}>
-        <div style={{ maxWidth: '800px', margin: '0 auto', width: '100%', position: 'relative', zIndex: 10 }}>
-          <h2 style={{ fontSize: 'clamp(28px, 4vw, 42px)', fontWeight: '500', color: '#1a1a1a', marginBottom: '40px', fontFamily: "'Playfair Display', serif", lineHeight: '1.2' }}>Ready to book or just have <br /> questions? We're here for you.</h2>
-          <form style={{ width: '100%' }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '30px', marginBottom: '40px' }}>
-              {['Aventura', 'Bay Harbor', 'Coral Gables'].map((loc, i) => (
-                <label key={loc} style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', fontSize: '14px', color: '#444' }}>
-                  <input type="radio" name="location" defaultChecked={i===0} style={{ accentColor: '#000' }} /> {loc}
+    );
+  }
+
+  return (
+    <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(35, 36, 44, 0.85)', backdropFilter: 'blur(30px)', zIndex: 5000, display: 'flex', flexDirection: 'column', fontFamily: "'Inter', sans-serif", overflowY: 'auto', overflowX: 'hidden', color: '#ffffff' }}>
+      <div style={{ position: 'sticky', top: 0, width: '100%', padding: '30px 50px', display: 'flex', justifyContent: 'flex-end', zIndex: 100, boxSizing: 'border-box' }}>
+         <div onClick={onClose} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '11px', fontWeight: '800', textTransform: 'uppercase', color: '#ffffff', backgroundColor: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)', padding: '10px 22px', borderRadius: '50px', transition: 'all 0.3s' }}>Close [✕]</div>
+      </div>
+      
+      <div style={{ flexGrow: 1, padding: '0 50px 80px 50px', display: 'flex', flexDirection: 'column', justifyContent: 'center', position: 'relative' }}>
+        <div style={{ maxWidth: '1100px', margin: '0 auto', width: '100%', position: 'relative', zIndex: 10 }}>
+          <h2 style={{ fontSize: 'clamp(28px, 3.5vw, 42px)', fontWeight: '400', color: '#ffffff', marginBottom: '40px', fontFamily: "'Playfair Display', serif", lineHeight: '1.2' }}>
+            Ready to book your private consultation? <br />
+            <span style={{ color: 'var(--color-accent-gold)', fontStyle: 'italic' }}>Select your time and details.</span>
+          </h2>
+          
+          <form onSubmit={handleSubmit} style={{ width: '100%', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: '50px' }}>
+            {/* Left side inputs */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '25px' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '1.5px', color: 'rgba(255,255,255,0.4)', marginBottom: '12px' }}>
+                  Select Clinic Location
                 </label>
-              ))}
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '15px' }}>
+                  {['Aventura', 'Bay Harbor', 'Coral Gables'].map((loc) => (
+                    <label key={loc} style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px', color: formState.location === loc ? '#ffffff' : 'rgba(255,255,255,0.6)', border: formState.location === loc ? '1px solid #c5a386' : '1px solid rgba(255,255,255,0.1)', padding: '10px 20px', borderRadius: '30px', backgroundColor: formState.location === loc ? 'rgba(197, 163, 134, 0.15)' : 'rgba(255,255,255,0.02)', transition: 'all 0.3s' }}>
+                      <input type="radio" name="modal-location" value={loc} checked={formState.location === loc} onChange={(e) => setFormState({ ...formState, location: e.target.value })} style={{ accentColor: '#c5a386', display: 'none' }} /> {loc}
+                    </label>
+                  ))}
+                </div>
+              </div>
+              
+              <div>
+                <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '1.5px', color: 'rgba(255,255,255,0.4)', marginBottom: '8px' }}>
+                  Your Details
+                </label>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                  <input type="text" placeholder="Full Name" required value={formState.name} onChange={(e) => setFormState({ ...formState, name: e.target.value })} style={{ width: '100%', padding: '18px 25px', borderRadius: '100px', border: '1px solid rgba(255,255,255,0.15)', backgroundColor: 'rgba(255,255,255,0.02)', color: '#ffffff', outline: 'none', fontSize: '14px', transition: 'all 0.3s' }} />
+                  <input type="tel" placeholder="Phone Number" required value={formState.phone} onChange={(e) => setFormState({ ...formState, phone: e.target.value })} style={{ width: '100%', padding: '18px 25px', borderRadius: '100px', border: '1px solid rgba(255,255,255,0.15)', backgroundColor: 'rgba(255,255,255,0.02)', color: '#ffffff', outline: 'none', fontSize: '14px', transition: 'all 0.3s' }} />
+                </div>
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '1.5px', color: 'rgba(255,255,255,0.4)', marginBottom: '8px' }}>
+                  Additional Notes
+                </label>
+                <textarea placeholder="Tell us about your dental goals or questions..." rows="3" value={formState.message} onChange={(e) => setFormState({ ...formState, message: e.target.value })} style={{ width: '100%', padding: '18px 25px', borderRadius: '24px', border: '1px solid rgba(255,255,255,0.15)', backgroundColor: 'rgba(255,255,255,0.02)', color: '#ffffff', outline: 'none', fontSize: '14px', resize: 'none', transition: 'all 0.3s' }}></textarea>
+              </div>
+
+              <div style={{ marginTop: '10px' }}>
+                <button type="submit" className="cta-pill-btn" style={{ width: '100%', justifyContent: 'center', padding: '18px' }}>
+                  <span>Request Premium Booking →</span>
+                </button>
+              </div>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px', marginBottom: '20px' }}>
-              <input type="text" placeholder="Name" style={{ padding: '22px 35px', borderRadius: '100px', border: '1px solid #bbb', backgroundColor: 'transparent', outline: 'none', fontSize: '15px' }} />
-              <input type="text" placeholder="Phone number" style={{ padding: '22px 35px', borderRadius: '100px', border: '1px solid #bbb', backgroundColor: 'transparent', outline: 'none', fontSize: '15px' }} />
-            </div>
-            <div style={{ position: 'relative' }}>
-              <textarea placeholder="Message" rows="1" style={{ width: '100%', padding: '22px 35px', borderRadius: '100px', border: '1px solid #bbb', backgroundColor: 'transparent', outline: 'none', fontSize: '15px', resize: 'none' }}></textarea>
-              <button type="submit" style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', width: '55px', height: '55px', borderRadius: '50%', backgroundColor: '#1a1a1a', color: 'white', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>→</button>
+            
+            {/* Right side CalendarBooking */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <CalendarBooking onSelect={setSelectedDateTime} />
             </div>
           </form>
         </div>
-        <div style={{ position: 'absolute', bottom: '0', left: '-20px', fontSize: '18vw', fontFamily: "'Playfair Display', serif", color: '#000', opacity: 0.05, zIndex: 1, pointerEvents: 'none', letterSpacing: '-10px', whiteSpace: 'nowrap', width: '100vw', overflow: 'hidden' }}>Book a call</div>
       </div>
     </div>
-  )
+  );
 }
 
 // --- 3. THE ELITE MENU OVERLAY (Restored Roll Effect) ---
@@ -2565,13 +2662,43 @@ const Home = ({ openMenu, openForm }) => {
       {/* 2. Modern Split Screen Hero (Aventura Style) */}
       <section className="split-hero">
         <div className="split-hero-left">
-          <div>
-            <span className="hero-location-tag">Based in:</span>
-            <ul className="hero-location-list">
-              <li>Aventura</li>
-              <li>Bay Harbor</li>
-              <li>Coral Gables</li>
-            </ul>
+          {/* Background Glows */}
+          <div className="hero-glow-container">
+            <div className="hero-glow-1"></div>
+            <div className="hero-glow-2"></div>
+          </div>
+          
+          {/* Top Info Area */}
+          <div className="hero-left-top-container" style={{ position: 'relative', zIndex: 10 }}>
+            {/* Google Reviews Badge */}
+            <div className="google-reviews-header-badge" style={{ marginBottom: '15px' }}>
+              <span className="google-g-logo">G</span>
+              <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--color-text-charcoal)' }}>★ 4.9 Rating</span>
+              <span style={{ fontSize: '10px', color: 'var(--color-text-muted)', fontWeight: '500' }}>(500+ Reviews)</span>
+            </div>
+
+            {/* Elegant Compact Horizontal Locations Row */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontFamily: 'var(--font-sans)', fontSize: '10px', fontWeight: '700', letterSpacing: '1.5px', textTransform: 'uppercase', color: 'var(--color-text-muted)' }}>
+              <span>Based in:</span>
+              <span style={{ color: 'var(--color-accent-gold-dark)', fontStyle: 'italic', fontFamily: 'var(--font-serif)', fontSize: '13px', textTransform: 'none', letterSpacing: '0' }}>Aventura</span>
+              <span>&bull;</span>
+              <span style={{ color: 'var(--color-accent-gold-dark)', fontStyle: 'italic', fontFamily: 'var(--font-serif)', fontSize: '13px', textTransform: 'none', letterSpacing: '0' }}>Bay Harbor</span>
+              <span>&bull;</span>
+              <span style={{ color: 'var(--color-accent-gold-dark)', fontStyle: 'italic', fontFamily: 'var(--font-serif)', fontSize: '13px', textTransform: 'none', letterSpacing: '0' }}>Coral Gables</span>
+            </div>
+          </div>
+
+          {/* Bottom CTAs Container */}
+          <div className="hero-bottom-ctas-container">
+            <button onClick={() => openForm()} className="cta-pill-btn hero-card-btn">
+              <span>Book Appointment</span>
+            </button>
+            <button 
+              onClick={() => window.open('https://wa.me/13056821414?text=Hello%20Smile%20Clinic%2C%20I%20would%20like%20to%20schedule%20a%20private%20consultation.', '_blank')} 
+              className="cta-whatsapp-outline hero-card-btn"
+            >
+              <span>WhatsApp Consultation</span>
+            </button>
           </div>
         </div>
         <div className="split-hero-right">
@@ -2733,6 +2860,9 @@ const Home = ({ openMenu, openForm }) => {
         </div>
       </section>
 
+      {/* Luxury Interior Gallery */}
+      <InteriorGallery />
+
       {/* 4. Interactive Services List Reveal Section */}
       <section className="interactive-services-sec" style={{ padding: '80px 0 20px 0' }}>
         <div className="container">
@@ -2754,11 +2884,12 @@ const Home = ({ openMenu, openForm }) => {
               { num: "03", title: "Sub-Periosteal Implantology", desc: "Full-arch state-of-the-art permanent teeth replacements customized digitally for your bone structures using guided computer navigation." },
               { num: "04", title: "Clinical Preventive Therapy", desc: "Preserving bone density, root stability, and periodontal gum lines through highly customized biological wellness strategies." }
             ].map((service, idx) => (
-              <div key={idx} className="interactive-service-item" onClick={openForm} style={{ padding: '30px 0', borderBottom: '1px solid rgba(0,0,0,0.05)' }}>
+              <div key={idx} className="interactive-service-item" onClick={() => openForm(service.title)} style={{ padding: '30px 0', borderBottom: '1px solid rgba(0,0,0,0.05)' }}>
                 <span className="service-item-num">{service.num}</span>
                 <h4 className="service-item-title" style={{ fontSize: '28px' }}>{service.title}</h4>
                 <p className="service-item-desc" style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>{service.desc}</p>
-                <div className="service-item-reveal-container">
+                <div className="service-item-reveal-container" style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                  <span className="service-item-learn-more" style={{ fontSize: '11px', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '1px', color: 'var(--color-accent-gold-dark)', opacity: 0.8, transition: 'all 0.3s' }}>Learn More</span>
                   <div className="service-item-circle-arrow">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                       <path d="M5 12h14M12 5l7 7-7 7" />
@@ -2810,29 +2941,65 @@ const Home = ({ openMenu, openForm }) => {
           </div>
         </div>
       </section>
+
+      {/* Emergency Dental Support Section */}
+      <section className="emergency-support-sec">
+        <div className="container">
+          <div className="emergency-layout">
+            <div>
+              <span className="hero-location-tag" style={{ color: 'var(--color-accent-gold)', borderColor: 'rgba(212,175,55,0.3)' }}>24/7 Urgent Care</span>
+              <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(32px, 4vw, 48px)', color: '#ffffff', margin: '15px 0 20px 0', fontWeight: '400' }}>
+                Accidental Fracture or Acute Pain?<br />
+                <span style={{ color: 'var(--color-accent-gold)', fontStyle: 'italic' }}>We are here for you.</span>
+              </h2>
+              <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '15px', lineHeight: '1.6', maxWidth: '560px', margin: 0 }}>
+                Dental emergencies don't wait, and neither should you. Our clinical directors are on call round-the-clock to manage acute trauma, broken veneers, or sudden infections with premium biological care.
+              </p>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', alignItems: 'flex-start' }}>
+              <button onClick={() => openForm('Urgent Dental Emergency')} className="cta-pill-btn" style={{ backgroundColor: 'var(--color-accent-gold)', color: '#1a1b20', border: 'none' }}>
+                <span>Request Emergency Care</span>
+              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#10b981', animation: 'pulse 2s infinite' }}></div>
+                <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.6)', fontWeight: '600', letterSpacing: '0.5px' }}>On-Call Clinicians Available Now</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* 9. Transformations Gallery */}
       <section className="before-after-sec">
         <div className="container">
           <div className="section-header-centered">
             <span className="hero-location-tag" style={{ color: 'var(--color-accent-gold)' }}>Results</span>
             <h2>Clinical Transformations</h2>
-            <p>Absolute precision yields breathtaking, natural results.</p>
+            <p>Absolute precision yields breathtaking, natural results. Drag the slider to compare.</p>
           </div>
-          <div className="ba-grid">
+          <div className="before-after-sliders-grid">
             <div className="ba-card">
-              <div className="ba-image-wrapper">
-                <img src="/smile_transformation.png" alt="After" className="ba-img after-img" />
+              <div className="ba-image-wrapper" style={{ height: '400px', overflow: 'hidden', borderRadius: '8px', position: 'relative' }}>
+                <BeforeAfterSlider 
+                  beforeImage="/smile_transformation.png" 
+                  afterImage="/smile_transformation.png" 
+                  height="100%"
+                />
               </div>
-              <div className="ba-meta">
+              <div className="ba-meta" style={{ marginTop: '20px' }}>
                 <h4>Full Mouth Rehabilitation</h4>
                 <p>10 Custom Ceramic Veneers</p>
               </div>
             </div>
             <div className="ba-card">
-              <div className="ba-image-wrapper">
-                <img src="/aesthetic_veneers.png" alt="After" className="ba-img after-img" />
+              <div className="ba-image-wrapper" style={{ height: '400px', overflow: 'hidden', borderRadius: '8px', position: 'relative' }}>
+                <BeforeAfterSlider 
+                  beforeImage="/aesthetic_veneers.png" 
+                  afterImage="/aesthetic_veneers.png" 
+                  height="100%"
+                />
               </div>
-              <div className="ba-meta">
+              <div className="ba-meta" style={{ marginTop: '20px' }}>
                 <h4>Aesthetic Crown Lengthening</h4>
                 <p>Periodontal Surgery + E-Max Crowns</p>
               </div>
@@ -3035,6 +3202,20 @@ const Home = ({ openMenu, openForm }) => {
                 <p className="award-card-subtitle">{award.subtitle}</p>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Insurance & Financing Partners Showcase */}
+      <section className="partners-sec">
+        <div className="container">
+          <p className="awards-title" style={{ marginBottom: '40px', color: 'var(--color-text-muted)' }}>Financing & Insurance Partners</p>
+          <div className="partners-logo-grid">
+            <div className="partner-logo-item">CareCredit</div>
+            <div className="partner-logo-item">Cigna</div>
+            <div className="partner-logo-item">Delta Dental</div>
+            <div className="partner-logo-item">Aetna</div>
+            <div className="partner-logo-item">MetLife</div>
           </div>
         </div>
       </section>
@@ -3248,6 +3429,12 @@ const Home = ({ openMenu, openForm }) => {
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [formOpen, setFormOpen] = useState(false)
+  const [prefilledService, setPrefilledService] = useState('')
+
+  const openForm = (serviceTitle = '') => {
+    setPrefilledService(serviceTitle)
+    setFormOpen(true)
+  }
   
   useLayoutEffect(() => {
     const lenis = new Lenis({ 
@@ -3273,10 +3460,19 @@ export default function App() {
 
   return (
     <Router>
+      <SchemaMarkup />
+      <WhatsAppButton />
       <MenuOverlay isOpen={menuOpen} closeMenu={() => setMenuOpen(false)} />
-      <AppointmentForm isOpen={formOpen} onClose={() => setFormOpen(false)} />
+      <AppointmentForm 
+        isOpen={formOpen} 
+        onClose={() => {
+          setFormOpen(false);
+          setPrefilledService('');
+        }} 
+        prefilledService={prefilledService} 
+      />
       <Routes>
-        <Route path="/" element={<Home openMenu={() => setMenuOpen(true)} openForm={() => setFormOpen(true)} />} />
+        <Route path="/" element={<Home openMenu={() => setMenuOpen(true)} openForm={openForm} />} />
         <Route path="/patient-form" element={<PatientFormPage />} />
       </Routes>
       <CoreLogicBranding />
